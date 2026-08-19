@@ -297,12 +297,7 @@ func changeDacl(rpccon *msrrp.RPCCon, base []byte, keys []string, sid string) er
 		if _, ok := originalDacls[subkey]; !ok {
 			originalDacls[subkey] = sd
 			if daclBackupFile != nil {
-				// Persist the SD using the same MarshalBinary wire format that
-				// restoreDaclFromBackup expects (it calls UnmarshalBinary).
-				// sdBytes was already produced by sd.MarshalBinary() above.
-				// NOTE: encoder.Marshal can't be used here - it panics on the
-				// SID's Authority [6]byte field (go-smb's generic encoder type
-				// asserts []uint8 for both slices and fixed arrays).
+				// sdBytes uses the MarshalBinary format expected during restore.
 				sdHexBytes := hex.EncodeToString(sdBytes)
 				_, err = daclBackupFile.WriteString(fmt.Sprintf("%s:%s\n", subkey, sdHexBytes))
 				if err != nil {
@@ -1203,7 +1198,9 @@ func main() {
 		Host:              targetIP,
 		Port:              port,
 		DisableEncryption: noEnc,
-		ForceSMB2:         forceSMB2,
+	}
+	if forceSMB2 {
+		smbOptions.Dialects = smb.DialectsSMB2Only
 	}
 
 	if socksHost != "" {

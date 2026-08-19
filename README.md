@@ -229,3 +229,9 @@ that of the authenticated client, but the password can be empty.
 
 ./go-secdump --host 192.168.0.100 --user Administrator -n --socks-host 127.0.0.1 --socks-port 1080
 ```
+
+The normal client mode advertises SMB 3.0/3.0.2 as well as SMB 3.1.1 and
+SMB 2.x. This matters for ntlmrelayx's SOCKS plugin, which mirrors the SMB
+dialect selected by the original relayed connection. Do not use `--smb2` for
+a relay whose target selected SMB 3.0; that option intentionally restricts the
+client to SMB 2.1.

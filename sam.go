@@ -34,7 +34,7 @@ import (
 	"strings"
 
 	"github.com/jfjallid/go-smb/dcerpc/msrrp"
-	"github.com/jfjallid/go-smb/smb/encoder"
+	"github.com/jfjallid/go-smb/smb/unicode"
 	"golang.org/x/crypto/md4"
 )
 
@@ -314,7 +314,7 @@ func parseSecret(rpccon *msrrp.RPCCon, base []byte, name string, secretItem []by
 	result = &printableLSASecret{}
 	result.secretType = "[*] " + name
 	if strings.HasPrefix(upperName, "_SC_") {
-		secretDecoded, err2 := encoder.FromUnicodeString(secretItem)
+		secretDecoded, err2 := unicode.FromUnicodeString(secretItem)
 		if err2 != nil {
 			err = err2
 			log.Errorln(err)
@@ -333,7 +333,7 @@ func parseSecret(rpccon *msrrp.RPCCon, base []byte, name string, secretItem []by
 		secret = fmt.Sprintf("%s: %s", svcUser, secretDecoded)
 		result.secrets = append(result.secrets, secret)
 	} else if strings.HasPrefix(upperName, "DEFAULTPASSWORD") {
-		secretDecoded, err2 := encoder.FromUnicodeString(secretItem)
+		secretDecoded, err2 := unicode.FromUnicodeString(secretItem)
 		if err2 != nil {
 			err = err2
 			log.Errorln(err)
@@ -349,7 +349,7 @@ func parseSecret(rpccon *msrrp.RPCCon, base []byte, name string, secretItem []by
 		secret = fmt.Sprintf("%s: %s", username, secretDecoded)
 		result.secrets = append(result.secrets, secret)
 	} else if strings.HasPrefix(upperName, "ASPNET_WP_PASSWORD") {
-		secretDecoded, err2 := encoder.FromUnicodeString(secretItem)
+		secretDecoded, err2 := unicode.FromUnicodeString(secretItem)
 		if err2 != nil {
 			err = err2
 			log.Errorln(err)
@@ -394,7 +394,7 @@ func parseSecret(rpccon *msrrp.RPCCon, base []byte, name string, secretItem []by
 		result.secrets = append(result.secrets, secret)
 	} else if strings.HasPrefix(upperName, "CACHEDDEFAULTPASSWORD") {
 		// Default password for winlogon auto-logon
-		secretDecoded, err2 := encoder.FromUnicodeString(secretItem)
+		secretDecoded, err2 := unicode.FromUnicodeString(secretItem)
 		if err2 != nil {
 			err = err2
 			log.Errorln(err)
@@ -749,7 +749,7 @@ func getNTHash(rpccon *msrrp.RPCCon, base []byte, rids []string, modifyDacl bool
 
 		offsetName := binary.LittleEndian.Uint32(v[0x0c:]) + 0xcc
 		szName := binary.LittleEndian.Uint32(v[0x10:])
-		result[cntr].Username, err = encoder.FromUnicodeString(v[offsetName : offsetName+szName])
+		result[cntr].Username, err = unicode.FromUnicodeString(v[offsetName : offsetName+szName])
 		if err != nil {
 			log.Errorln(err)
 			continue
@@ -1211,13 +1211,13 @@ func GetCachedHashes(rpccon *msrrp.RPCCon, base []byte, modifyDacl bool) (result
 			}
 			encHash := plaintext[:0x10]
 			plaintext = plaintext[0x48:]
-			userName, err := encoder.FromUnicodeString(plaintext[:nl_record.UserLength])
+			userName, err := unicode.FromUnicodeString(plaintext[:nl_record.UserLength])
 			if err != nil {
 				log.Errorln(err)
 				continue
 			}
 			plaintext = plaintext[int(pad64(uint64(nl_record.UserLength)))+int(pad64(uint64(nl_record.DomainNameLength))):]
-			domainLong, err := encoder.FromUnicodeString(plaintext[:int(pad64(uint64(nl_record.DnsDomainNameLength)))])
+			domainLong, err := unicode.FromUnicodeString(plaintext[:int(pad64(uint64(nl_record.DnsDomainNameLength)))])
 			if err != nil {
 				log.Errorln(err)
 				continue
